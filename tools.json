@@ -1,0 +1,353 @@
+[
+  {
+    "name": "patent_simple_family",
+    "description": "Simple patent family for one publication number, from Google Patents Public Data (CC BY 4.0), served from a stored snapshot (not a live call). Give a number in any common spelling (EP1000000A1, EP-1000000-A1, US 7,654,321 B2, WO2020123456A1); with no kind code every stored kind is returned as candidates. Returns the family id and every member publication (country, kind, publication date), paged for large families. This is the SIMPLE family, NOT the INPADOC extended family, and carries no legal status. A miss means \"not in this snapshot\", never \"does not exist\".",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "publication_number": {
+          "type": "string",
+          "description": "Publication number, e.g. \"EP1000000A1\", \"US 7,654,321 B2\", \"WO2020123456A1\". The kind code may be omitted."
+        },
+        "member_offset": {
+          "type": "number",
+          "description": "Family members to skip (default 0). Use next_member_offset from the previous answer."
+        },
+        "member_limit": {
+          "type": "number",
+          "description": "Family members per answer (default 200, max 1000)."
+        }
+      },
+      "required": [
+        "publication_number"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "found": {
+          "type": "boolean"
+        },
+        "match_kind": {
+          "type": "string",
+          "enum": [
+            "exact",
+            "number_only_unique",
+            "ambiguous",
+            "other_kind_only",
+            "not_in_snapshot"
+          ]
+        },
+        "query": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "publication": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "publication_number": {
+                  "type": "string"
+                },
+                "country": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "publication_date": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "family_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "publication_number",
+                "country",
+                "kind"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "publication_number": {
+                "type": "string"
+              },
+              "country": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "publication_date": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "family_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "publication_number",
+              "country",
+              "kind"
+            ]
+          }
+        },
+        "family": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "family_id": {
+                  "type": "string"
+                },
+                "member_count": {
+                  "type": "number"
+                },
+                "countries": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "member_offset": {
+                  "type": "number"
+                },
+                "member_limit": {
+                  "type": "number"
+                },
+                "returned": {
+                  "type": "number"
+                },
+                "complete": {
+                  "type": "boolean"
+                },
+                "next_member_offset": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "members": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "publication_number": {
+                        "type": "string"
+                      },
+                      "country": {
+                        "type": "string"
+                      },
+                      "kind": {
+                        "type": "string"
+                      },
+                      "publication_date": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "family_id": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "publication_number",
+                      "country",
+                      "kind"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "family_id",
+                "member_count",
+                "complete",
+                "members"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "miss_note": {
+          "type": "string"
+        },
+        "family_note": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "licence": {
+          "type": "string"
+        },
+        "attribution": {
+          "type": "string"
+        },
+        "family_definition": {
+          "type": "string",
+          "enum": [
+            "simple"
+          ]
+        },
+        "family_definition_note": {
+          "type": "string"
+        },
+        "not_inpadoc": {
+          "type": "string"
+        },
+        "data_as_of": {
+          "type": "object",
+          "properties": {
+            "source_last_modified": {
+              "type": "string"
+            },
+            "extracted_at": {
+              "type": "string"
+            },
+            "served_from": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "source_last_modified",
+            "extracted_at"
+          ]
+        }
+      },
+      "required": [
+        "found",
+        "match_kind",
+        "family",
+        "source",
+        "licence",
+        "attribution",
+        "family_definition",
+        "not_inpadoc",
+        "data_as_of"
+      ]
+    }
+  },
+  {
+    "name": "patent_family_coverage",
+    "description": "What the Google Patents simple-family snapshot holds and as of when: publication count, countries, source table last-modified time and the time it was copied. Use it to judge how recent a \"not in this snapshot\" miss is. Simple family only: no INPADOC extended family, no legal status, no search.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "loaded": {
+          "type": "boolean"
+        },
+        "publication_rows": {
+          "type": "number"
+        },
+        "families": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "source_rows": {
+          "type": "number"
+        },
+        "newest_publication_date": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "countries": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "country_counts": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "store": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "not_covered": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "licence": {
+          "type": "string"
+        },
+        "attribution": {
+          "type": "string"
+        },
+        "family_definition": {
+          "type": "string",
+          "enum": [
+            "simple"
+          ]
+        },
+        "family_definition_note": {
+          "type": "string"
+        },
+        "not_inpadoc": {
+          "type": "string"
+        },
+        "data_as_of": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "loaded",
+        "publication_rows",
+        "source",
+        "licence",
+        "attribution",
+        "family_definition",
+        "not_inpadoc",
+        "data_as_of"
+      ]
+    }
+  }
+]
